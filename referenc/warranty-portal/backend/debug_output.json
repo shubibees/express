@@ -1,0 +1,83 @@
+{
+  "users": [
+    {
+      "id": "c0e9ebe9-8ff1-4b91-a73c-4486a4c47a24",
+      "name": "System Admin",
+      "mobile": "9999999999",
+      "email": "admin@centuryply.com",
+      "role": "ADMIN"
+    },
+    {
+      "id": "c1a532fa-9990-4e75-8269-ec20decc699b",
+      "name": "Amit Sharma",
+      "mobile": "9876543211",
+      "email": "amit@delhiply.com",
+      "role": "DEALER"
+    },
+    {
+      "id": "9574c28f-00bb-4cb8-bc78-6cc0104b2098",
+      "name": "Kiran Patel",
+      "mobile": "9876543212",
+      "email": "kiran@gujaratwood.com",
+      "role": "DEALER"
+    },
+    {
+      "id": "146e9e08-5f97-4372-8f32-f27b3db42eeb",
+      "name": "Rajesh Kumar",
+      "mobile": "9876543210",
+      "email": "rajesh.kumar@email.com",
+      "role": "CUSTOMER"
+    },
+    {
+      "id": "e33c11b5-6401-4123-98a7-833aeee719cf",
+      "name": "Priya Sharma",
+      "mobile": "9123456789",
+      "email": "priya.sharma@email.com",
+      "role": "CUSTOMER"
+    },
+    {
+      "id": "0d9669f5-853c-4126-a1de-7e63f0fcd2f0",
+      "name": "Rajesh Kumar",
+      "mobile": "9876543210",
+      "email": "rajesh@mumbaiwood.com",
+      "role": "DEALER"
+    },
+    {
+      "id": "8cadabac-8dd9-46f4-898f-b4462131ca04",
+      "name": "Mihir",
+      "mobile": "9110193437",
+      "email": "mihir@gmail.com",
+      "role": "DEALER"
+    },
+    {
+      "id": "96f66bac-02a7-4ea1-ae7c-f8f76325f458",
+      "name": "sdaasdasdasd",
+      "mobile": "9110193437",
+      "email": "mihir@interactivebees.com",
+      "role": "DEALER"
+    },
+    {
+      "id": "d1e9f875-9cf8-4627-9a23-d2d77e2aa3da",
+      "name": "Mihir customer",
+      "mobile": "9110193437",
+      "email": "mihiribees@gmail.com",
+      "role": "CUSTOMER"
+    }
+  ],
+  "warranties": [
+    {
+      "id": "ba5564e2-4e56-4be8-8852-d1cc57e1e3cf",
+      "warrantyNumber": "WIN87603434",
+      "mobile": "9931212121",
+      "userId": "d1e9f875-9cf8-4627-9a23-d2d77e2aa3da",
+      "status": "PENDING"
+    },
+    {
+      "id": "b0406f42-0c09-4b8c-b09e-297726deed36",
+      "warrantyNumber": "WIN87629177",
+      "mobile": "9931212121",
+      "userId": "d1e9f875-9cf8-4627-9a23-d2d77e2aa3da",
+      "status": "PENDING"
+    }
+  ]
+}

@@ -1,0 +1,324 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(uuid())
+  email        String?
+  password     String
+  name         String
+  role         UserRole      @default(CUSTOMER)
+  mobileNumber String?
+  city         String?
+  status       UserStatus    @default(ACTIVE)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  pincode      String?
+  state        String?
+  address      String?
+  activityLogs ActivityLog[]
+  dealer       Dealer?
+  feedbacks    Feedback[]
+  warranties   Warranty[]
+
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+model Dealer {
+  id            String       @id @default(uuid())
+  dealerCode    String       @unique
+  dealerName    String
+  contactPerson String
+  mobileNumber  String
+  email         String       @unique
+  city          String
+  state         String
+  address       String
+  pincode       String
+  dealerSpoc    String?
+  remarks       String?
+  latitude      Float?
+  longitude     Float?
+  category      String?
+  status        DealerStatus @default(ACTIVE)
+  addedDate     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  userId        String       @unique
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  warranties    Warranty[]
+
+  @@index([dealerCode])
+  @@index([email])
+  @@map("dealers")
+}
+
+model ProductCategory {
+  id          String         @id @default(uuid())
+  name        String         @unique
+  code        String         @unique
+  description String?
+  status      CategoryStatus @default(ACTIVE)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  products    Product[]
+
+  @@index([code])
+  @@index([status])
+  @@map("product_categories")
+}
+
+model Product {
+  id               String            @id @default(uuid())
+  productCode      String            @unique
+  categoryId       String
+  name             String
+  warrantyYears    Int
+  policyNumber     String?
+  description      String?
+  status           ProductStatus     @default(ACTIVE)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  category         ProductCategory   @relation(fields: [categoryId], references: [id])
+  policies         WarrantyPolicy[]
+  warrantyProducts WarrantyProduct[]
+
+  @@index([productCode])
+  @@index([categoryId])
+  @@map("products")
+}
+
+model WarrantyPolicy {
+  id               String            @id @default(uuid())
+  policyNumber     String            @unique
+  productId        String
+  warrantyYears    Int
+  validFrom        DateTime
+  validTo          DateTime
+  status           PolicyStatus      @default(ACTIVE)
+  description      String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  warranties       Warranty[]
+  product          Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  warrantyProducts WarrantyProduct[]
+
+  @@index([policyNumber])
+  @@index([productId])
+  @@map("warranty_policies")
+}
+
+model Warranty {
+  id                String            @id @default(uuid())
+  warrantyNumber    String            @unique
+  certificateNumber String?           @unique
+  customerName      String
+  mobileNumber      String
+  email             String?
+  address           String?
+  city              String?
+  state             String?
+  pincode           String?
+  invoiceNumber     String
+  invoiceDate       DateTime
+  invoiceAmount     Float?
+  invoiceImages     String[]
+  dealerId          String?
+  dealerCode        String?
+  dealerName        String?
+  userType          UserType          @default(CUSTOMER)
+  warrantyPeriod    Int
+  policyId          String?
+  policyVersion     String?
+  expiryDate        DateTime?
+  status            WarrantyStatus    @default(PENDING)
+  submittedDate     DateTime          @default(now())
+  validatedDate     DateTime?
+  validatedBy       String?
+  rejectionReason   String?
+  lastEditedDate    DateTime?
+  lastEditedBy      String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  userId            String
+  dealer            Dealer?           @relation(fields: [dealerId], references: [id])
+  policy            WarrantyPolicy?   @relation(fields: [policyId], references: [id])
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  products          WarrantyProduct[]
+
+  @@index([warrantyNumber])
+  @@index([status])
+  @@index([userId])
+  @@index([dealerId])
+  @@map("warranties")
+}
+
+model WarrantyProduct {
+  id              String          @id @default(uuid())
+  warrantyId      String
+  productId       String
+  productName     String
+  quantity        Int             @default(1)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  expiryDate      DateTime?
+  policyId        String?
+  productCategory String
+  warrantyYears   Int             @default(0)
+  policy          WarrantyPolicy? @relation(fields: [policyId], references: [id])
+  product         Product         @relation(fields: [productId], references: [id])
+  warranty        Warranty        @relation(fields: [warrantyId], references: [id], onDelete: Cascade)
+
+  @@index([warrantyId])
+  @@index([productId])
+  @@index([policyId])
+  @@map("warranty_products")
+}
+
+model Feedback {
+  id             String           @id @default(uuid())
+  feedbackNumber String           @unique
+  customerName   String
+  mobileNumber   String
+  email          String?
+  rating         Int
+  category       FeedbackCategory
+  feedbackText   String
+  warrantyId     String?
+  warrantyNumber String?
+  status         FeedbackStatus   @default(NEW)
+  submittedDate  DateTime         @default(now())
+  reviewedDate   DateTime?
+  reviewedBy     String?
+  response       String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  userId         String
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([feedbackNumber])
+  @@index([status])
+  @@index([userId])
+  @@map("feedbacks")
+}
+
+model ActivityLog {
+  id                 String     @id @default(uuid())
+  logNumber          String     @unique
+  entityId           String
+  entityType         EntityType
+  changeType         String
+  actionTaken        String
+  predictiveInsights String?
+  timestamp          DateTime   @default(now())
+  userId             String
+  user               User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([logNumber])
+  @@index([entityType])
+  @@index([timestamp])
+  @@map("activity_logs")
+}
+
+model FAQ {
+  id        String    @id @default(uuid())
+  question  String
+  answer    String
+  status    FAQStatus @default(ACTIVE)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("faqs")
+}
+
+model ContactMessage {
+  id           String   @id @default(uuid())
+  name         String
+  email        String
+  mobileNumber String
+  subject      String
+  message      String
+  createdAt    DateTime @default(now())
+
+  @@map("contact_messages")
+}
+
+enum UserRole {
+  ADMIN
+  DEALER
+  CUSTOMER
+  MIS
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum DealerStatus {
+  ACTIVE
+  SUSPENDED
+  INACTIVE
+}
+
+enum CategoryStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum PolicyStatus {
+  ACTIVE
+  EXPIRED
+  UPCOMING
+}
+
+enum UserType {
+  CUSTOMER
+  DEALER
+}
+
+enum WarrantyStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum FeedbackCategory {
+  PRODUCT_QUALITY
+  CUSTOMER_SERVICE
+  REGISTRATION_PROCESS
+  DEALER_SERVICE
+  OVERALL_EXPERIENCE
+}
+
+enum FeedbackStatus {
+  NEW
+  REVIEWED
+  RESOLVED
+}
+
+enum EntityType {
+  WARRANTY
+  DEALER
+  USER
+  PRODUCT
+  POLICY
+  SYSTEM
+}
+
+enum FAQStatus {
+  ACTIVE
+  INACTIVE
+}
